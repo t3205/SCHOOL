@@ -339,7 +339,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="h-72 relative">
+                    <div class="h-80 relative">
                         <canvas id="chart-analysis"></canvas>
                     </div>
                 </div>
@@ -436,6 +436,7 @@
     </div>
     <script>
         const TARGET_PASSWORD = "1234";
+        const STORAGE_KEY = "school_service_records_excel_v11"; // 升級版本號以清除舊快取
         const ORDERED_MAIN_TYPES = [
             "1. 需求評估與處理",
             "2. 個別晤談與指導",
@@ -472,7 +473,13 @@
                 "5-3 特殊教育宣導"
             ]
         };
-        const STUDENT_LIST = ["102 陳O芯", "104 許O棠", "106 許O瑀", "108 黃O瑞", "110 蔡O昌", "111 陳O豪", "113 張O峻", "114 巫O升", "201 劉O兆", "207 洪O恩", "209 鄭O煜", "215 張O恩", "301 廖O宇", "303 吳O誠", "304 吳O恩", "307 陳O禎", "311 黃O莆", "314 卓O諺", "314 鍾O軒", "315 戴O承", "315 林O成", "315 賴O睿", "315 鍾O靖"];
+        const STUDENT_LIST = [
+            "102 陳O芯", "104 許O棠", "106 許O瑀", "108 黃O瑞", "110 蔡O昌", 
+            "111 陳O豪", "113 張O峻", "114 巫O升", "201 劉O兆", "207 洪O恩", 
+            "209 鄭O煜", "215 張O恩", "301 廖O宇", "303 吳O誠", "304 吳O恩", 
+            "307 陳O禎", "311 黃O莆", "314 卓O諺", "314 鍾O軒", "315 戴O承", 
+            "315 林O成", "315 賴O睿", "315 鍾O靖"
+        ];
         const PALETTE = ['#DDC3B5', '#EBC7C4', '#BFA191', '#F3E1E1', '#D4A3A0', '#A68979', '#C2A39B'];
         const INITIAL_DATA = [
             { id: "1", date: "2026/10/01", period: "第一節, 第二節, 第三節", place: "多元教室", minutes: 180, students: "108 黃O瑞, 201 劉O兆, 311 黃O莆", target: "專業團隊 ( 物理治療 、心理治療 、職能治療 、語言治療 )", mainType: "1. 需求評估與處理", subType: "1-4 專業團隊服務的規劃與合作", result: "持續進行", summary: "職能治療課程" },
@@ -545,24 +552,24 @@
             } else if (pageId === 'indirect-record') {
                 pRecord.classList.remove('hidden');
                 btnRecord.classList.add('nav-tab-active');
+                renderApp();
             }
         }
         function initApp() {
-            const syncKey = 'school_service_records_excel_v10';
-            const saved = localStorage.getItem(syncKey);
+            const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 try {
                     records = JSON.parse(saved);
                     if (!Array.isArray(records) || records.length === 0) {
                         records = [...INITIAL_DATA];
-                        localStorage.setItem(syncKey, JSON.stringify(records));
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
                     }
                 } catch (e) {
                     records = [...INITIAL_DATA];
                 }
             } else {
                 records = [...INITIAL_DATA];
-                localStorage.setItem(syncKey, JSON.stringify(records));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
             }
             if (document.getElementById('input-date')) {
                 document.getElementById('input-date').valueAsDate = new Date();
@@ -575,7 +582,7 @@
             renderApp();
         }
         function saveData() {
-            localStorage.setItem('school_service_records_excel_v10', JSON.stringify(records));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
             updateDatalists();
         }
         function clearAllData() {
@@ -583,9 +590,7 @@
                 records = [];
                 saveData();
                 renderApp();
-                if (!document.getElementById('page-indirect-stats').classList.contains('hidden')) {
-                    renderAllCharts();
-                }
+                renderAllCharts();
                 alert('所有資料已清空！您可以透過「匯入備份」隨時匯入您的紀錄。');
             }
         }
@@ -595,9 +600,7 @@
                 saveData();
                 initTimePickers();
                 renderApp();
-                if (!document.getElementById('page-indirect-stats').classList.contains('hidden')) {
-                    renderAllCharts();
-                }
+                renderAllCharts();
                 alert('已成功將資料復原為 10月 Excel 完整資料！');
             }
         }
@@ -616,9 +619,7 @@
                         saveData();
                         initTimePickers();
                         renderApp();
-                        if (!document.getElementById('page-indirect-stats').classList.contains('hidden')) {
-                            renderAllCharts();
-                        }
+                        renderAllCharts();
                         alert(`成功匯入 ${imported.length} 筆服務紀錄！`);
                     } else {
                         alert('匯入失敗：檔案格式不符合需求。');
@@ -661,12 +662,11 @@
                 studentDatalist.innerHTML = uniqueStudents.map(s => `<option value="${s}">`).join('');
             }
         }
-        // 【修正 1】自動偵測最新一筆紀錄的日期/月份，避免預設跳到無資料的當月
         function initTimePickers() {
             let refDateStr = null;
             if (records && records.length > 0) {
                 const sortedDates = records.map(r => r.date).filter(Boolean).sort();
-                refDateStr = sortedDates[sortedDates.length - 1]; // 例如 "2026/10/29"
+                refDateStr = sortedDates[sortedDates.length - 1];
             }
             const today = refDateStr ? new Date(refDateStr.replace(/\//g, '-')) : new Date();
             const yyyy = today.getFullYear();
@@ -717,11 +717,11 @@
             } else if (timeFilterMode === 'month') {
                 const targetMonth = document.getElementById('stats-month-picker').value.replace(/-/g, '/');
                 if (document.getElementById('current-filter-label')) document.getElementById('current-filter-label').innerText = `紀錄月份：${targetMonth}`;
-                return records.filter(r => r.date.startsWith(targetMonth));
+                return records.filter(r => r.date && r.date.startsWith(targetMonth));
             } else if (timeFilterMode === 'year') {
                 const targetYear = document.getElementById('stats-year-picker').value;
                 if (document.getElementById('current-filter-label')) document.getElementById('current-filter-label').innerText = `紀錄年份：${targetYear} 年`;
-                return records.filter(r => r.date.startsWith(targetYear));
+                return records.filter(r => r.date && r.date.startsWith(targetYear));
             }
             return records;
         }
@@ -816,6 +816,7 @@
             saveData();
             resetForm();
             renderApp();
+            renderAllCharts();
             alert('紀錄儲存成功！');
         }
         function editRecord(id) {
@@ -843,6 +844,7 @@
                 records = records.filter(r => r.id !== id);
                 saveData();
                 renderApp();
+                renderAllCharts();
             }
         }
         function resetForm() {
@@ -944,13 +946,12 @@
             if (!str) return '';
             return str.split('').join('\n');
         }
-        // 【修正 2】強化學生比對邏輯 + 全校總表顯示「案件筆數 & 服務時間(小時)」雙軸圖表
+        // 精準比對明細中的學生紀錄（支援 "307 陳O禎"、"陳O禎"、"108、201班同學"）
         function matchStudentRecord(recordStudentsStr, studentFullLabel) {
             if (!recordStudentsStr || !studentFullLabel) return false;
-            const parts = studentFullLabel.split(' ');
-            const classNo = parts[0]; // e.g., "201"
-            const stuName = parts[1]; // e.g., "劉O兆"
-            // 比對完整 "201 劉O兆"、單獨姓名 "劉O兆"，或該班入班宣導 (如 "108、201班同學")
+            const parts = studentFullLabel.trim().split(/\s+/);
+            const classNo = parts[0]; // 例如 "307"
+            const stuName = parts[1]; // 例如 "陳O禎"
             if (recordStudentsStr.includes(studentFullLabel)) return true;
             if (stuName && recordStudentsStr.includes(stuName)) return true;
             if (classNo && recordStudentsStr.includes('班同學') && recordStudentsStr.includes(classNo)) return true;
@@ -982,7 +983,8 @@
                 chartInstances['analysis'] = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: STUDENT_LIST.map(s => s.split(' ')[1] || s),
+                        // 顯示 "班級 姓名" (如 "307 陳O禎") 避免同名混淆並讓所有學生清楚呈現
+                        labels: STUDENT_LIST,
                         datasets: [
                             {
                                 label: '服務時間 (小時)',
@@ -1011,7 +1013,14 @@
                             legend: { display: true, position: 'top', labels: { font: { weight: 'bold', size: 11 } } } 
                         },
                         scales: { 
-                            x: { ticks: { font: { weight: 'bold' } } },
+                            x: { 
+                                ticks: { 
+                                    autoSkip: false, // 強制顯示每位學生，絕不自動隱藏 307 陳O禎
+                                    maxRotation: 45,
+                                    minRotation: 45,
+                                    font: { weight: 'bold', size: 11 } 
+                                } 
+                            },
                             y: { 
                                 beginAtZero: true, 
                                 position: 'left',
