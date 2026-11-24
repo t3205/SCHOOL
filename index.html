@@ -473,9 +473,7 @@
             ]
         };
         const STUDENT_LIST = ["102 陳O芯", "104 許O棠", "106 許O瑀", "108 黃O瑞", "110 蔡O昌", "111 陳O豪", "113 張O峻", "114 巫O升", "201 劉O兆", "207 洪O恩", "209 鄭O煜", "215 張O恩", "301 廖O宇", "303 吳O誠", "304 吳O恩", "307 陳O禎", "311 黃O莆", "314 卓O諺", "314 鍾O軒", "315 戴O承", "315 林O成", "315 賴O睿", "315 鍾O靖"];
-        // 依據品牌主題調色盤 (#F3E1E1, #DDC3B5, #EBC7C4, #F7F2EC, #BFA191, #D4A3A0)
         const PALETTE = ['#DDC3B5', '#EBC7C4', '#BFA191', '#F3E1E1', '#D4A3A0', '#A68979', '#C2A39B'];
-        // 依據 Excel 100% 精準對齊之 15 筆完整數據
         const INITIAL_DATA = [
             { id: "1", date: "2026/10/01", period: "第一節, 第二節, 第三節", place: "多元教室", minutes: 180, students: "108 黃O瑞, 201 劉O兆, 311 黃O莆", target: "專業團隊 ( 物理治療 、心理治療 、職能治療 、語言治療 )", mainType: "1. 需求評估與處理", subType: "1-4 專業團隊服務的規劃與合作", result: "持續進行", summary: "職能治療課程" },
             { id: "2", date: "2026/10/05", period: "第六節", place: "多元教室", minutes: 60, students: "106 許O瑀", target: "資源班學生", mainType: "2. 個別晤談與指導", subType: "2-1 個別晤談", result: "持續進行", summary: "國中時期曾有遭受同儕霸凌的經驗，當時雖曾向老師反映，但相關情況未獲得妥善處理，因此在面對目前的人際互動問題時，較容易感到擔心與不安，也對向師長求助有所顧慮。" },
@@ -504,7 +502,6 @@
         function checkPassword() {
             const input = document.getElementById('pwd-input').value;
             const errorMsg = document.getElementById('error-msg');
-            
             if (input === TARGET_PASSWORD) {
                 document.getElementById('login-overlay').style.display = 'none';
                 document.getElementById('main-app').classList.remove('hidden');
@@ -514,12 +511,10 @@
                 if (errorMsg) errorMsg.classList.remove('hidden');
             }
         }
-
         function logout() {
             sessionStorage.removeItem('is_authenticated');
             location.reload();
         }
-
         window.addEventListener('DOMContentLoaded', () => {
             if (sessionStorage.getItem('is_authenticated') === 'true') {
                 document.getElementById('login-overlay').style.display = 'none';
@@ -527,24 +522,19 @@
                 initApp();
             }
         });
-
         function switchPage(pageId) {
             const pService = document.getElementById('page-indirect-service');
             const pStats = document.getElementById('page-indirect-stats');
             const pRecord = document.getElementById('page-indirect-record');
-            
             const btnService = document.getElementById('nav-btn-service');
             const btnStats = document.getElementById('nav-btn-stats');
             const btnRecord = document.getElementById('nav-btn-record');
-
             pService.classList.add('hidden');
             pStats.classList.add('hidden');
             pRecord.classList.add('hidden');
-
             btnService.classList.remove('nav-tab-active');
             btnStats.classList.remove('nav-tab-active');
             btnRecord.classList.remove('nav-tab-active');
-
             if (pageId === 'indirect-service') {
                 pService.classList.remove('hidden');
                 btnService.classList.add('nav-tab-active');
@@ -557,26 +547,26 @@
                 btnRecord.classList.add('nav-tab-active');
             }
         }
-
         function initApp() {
             const syncKey = 'school_service_records_excel_v10';
             const saved = localStorage.getItem(syncKey);
-            
             if (saved) {
                 try {
                     records = JSON.parse(saved);
+                    if (!Array.isArray(records) || records.length === 0) {
+                        records = [...INITIAL_DATA];
+                        localStorage.setItem(syncKey, JSON.stringify(records));
+                    }
                 } catch (e) {
-                    records = INITIAL_DATA;
+                    records = [...INITIAL_DATA];
                 }
             } else {
-                records = INITIAL_DATA;
+                records = [...INITIAL_DATA];
                 localStorage.setItem(syncKey, JSON.stringify(records));
             }
-
             if (document.getElementById('input-date')) {
                 document.getElementById('input-date').valueAsDate = new Date();
             }
-            
             initTimePickers();
             updateSubTypes();
             renderStudentChips();
@@ -584,12 +574,10 @@
             updateDatalists();
             renderApp();
         }
-
         function saveData() {
             localStorage.setItem('school_service_records_excel_v10', JSON.stringify(records));
             updateDatalists();
         }
-
         function clearAllData() {
             if (confirm('⚠️ 警告：確定要清空系統中的所有服務紀錄嗎？\n清空前建議先點擊上方「備份資料」儲存檔案！')) {
                 records = [];
@@ -601,11 +589,11 @@
                 alert('所有資料已清空！您可以透過「匯入備份」隨時匯入您的紀錄。');
             }
         }
-
         function restoreExcelData() {
             if (confirm('確定要將系統資料對齊復原為 10月 Excel 的 15 筆原始服務紀錄嗎？')) {
                 records = [...INITIAL_DATA];
                 saveData();
+                initTimePickers();
                 renderApp();
                 if (!document.getElementById('page-indirect-stats').classList.contains('hidden')) {
                     renderAllCharts();
@@ -613,11 +601,9 @@
                 alert('已成功將資料復原為 10月 Excel 完整資料！');
             }
         }
-
         function triggerImport() {
             document.getElementById('import-file-input').click();
         }
-
         function handleFileImport(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -628,7 +614,11 @@
                     if (Array.isArray(imported)) {
                         records = imported;
                         saveData();
+                        initTimePickers();
                         renderApp();
+                        if (!document.getElementById('page-indirect-stats').classList.contains('hidden')) {
+                            renderAllCharts();
+                        }
                         alert(`成功匯入 ${imported.length} 筆服務紀錄！`);
                     } else {
                         alert('匯入失敗：檔案格式不符合需求。');
@@ -640,7 +630,6 @@
             reader.readAsText(file);
             e.target.value = '';
         }
-
         function exportBackupJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(records, null, 2));
             const link = document.createElement('a');
@@ -648,17 +637,14 @@
             link.download = `間接服務紀錄完整備份_${new Date().toISOString().slice(0,10)}.json`;
             link.click();
         }
-
         function updateDatalists() {
             const defaultPlaces = ['多元教室', '個諮室', '團體諮商室', '輔導室', '學務處', '校園參觀', '多功能會議廳5F', '第一會議室5F', '第三會議室 6F'];
             const recordedPlaces = records.map(r => r.place).filter(Boolean);
             const uniquePlaces = [...new Set([...defaultPlaces, ...recordedPlaces])];
-            
             const placeDatalist = document.getElementById('place-suggestions');
             if (placeDatalist) {
                 placeDatalist.innerHTML = uniquePlaces.map(p => `<option value="${p}">`).join('');
             }
-
             const recordedStudents = records.map(r => r.students).filter(Boolean);
             let extraNames = [];
             recordedStudents.forEach(str => {
@@ -670,22 +656,25 @@
                 });
             });
             const uniqueStudents = [...new Set(extraNames)];
-            
             const studentDatalist = document.getElementById('student-suggestions');
             if (studentDatalist) {
                 studentDatalist.innerHTML = uniqueStudents.map(s => `<option value="${s}">`).join('');
             }
         }
-
+        // 【修正 1】自動偵測最新一筆紀錄的日期/月份，避免預設跳到無資料的當月
         function initTimePickers() {
-            const today = new Date();
+            let refDateStr = null;
+            if (records && records.length > 0) {
+                const sortedDates = records.map(r => r.date).filter(Boolean).sort();
+                refDateStr = sortedDates[sortedDates.length - 1]; // 例如 "2026/10/29"
+            }
+            const today = refDateStr ? new Date(refDateStr.replace(/\//g, '-')) : new Date();
             const yyyy = today.getFullYear();
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
 
             if (document.getElementById('stats-date-picker')) document.getElementById('stats-date-picker').value = `${yyyy}-${mm}-${dd}`;
             if (document.getElementById('stats-month-picker')) document.getElementById('stats-month-picker').value = `${yyyy}-${mm}`;
-
             const yearSelect = document.getElementById('stats-year-picker');
             if (yearSelect) {
                 yearSelect.innerHTML = '';
@@ -694,25 +683,20 @@
                 }
             }
         }
-
         function setTimeFilterMode(mode) {
             timeFilterMode = mode;
             const btnDay = document.getElementById('time-tab-day');
             const btnMonth = document.getElementById('time-tab-month');
             const btnYear = document.getElementById('time-tab-year');
-
             const pickerDay = document.getElementById('stats-date-picker');
             const pickerMonth = document.getElementById('stats-month-picker');
             const pickerYear = document.getElementById('stats-year-picker');
-
             if(btnDay) btnDay.classList.remove('time-tab-active');
             if(btnMonth) btnMonth.classList.remove('time-tab-active');
             if(btnYear) btnYear.classList.remove('time-tab-active');
-
             if(pickerDay) pickerDay.classList.add('hidden');
             if(pickerMonth) pickerMonth.classList.add('hidden');
             if(pickerYear) pickerYear.classList.add('hidden');
-
             if (mode === 'day') {
                 if(btnDay) btnDay.classList.add('time-tab-active');
                 if(pickerDay) pickerDay.classList.remove('hidden');
@@ -725,7 +709,6 @@
             }
             renderAllCharts();
         }
-
         function getFilteredRecords() {
             if (timeFilterMode === 'day') {
                 const targetDay = document.getElementById('stats-date-picker').value.replace(/-/g, '/');
@@ -742,7 +725,6 @@
             }
             return records;
         }
-
         function updateSubTypes() {
             const mainTypeEl = document.getElementById('input-main-type');
             if (!mainTypeEl) return;
@@ -753,7 +735,6 @@
                 subTypeSelect.innerHTML = subOptions.map(sub => `<option value="${sub}">${sub}</option>`).join('');
             }
         }
-
         function renderStudentChips() {
             const container = document.getElementById('student-chips');
             if (container) {
@@ -765,14 +746,12 @@
                 `).join('');
             }
         }
-
         function renderStudentFilterOptions() {
             const filterSelect = document.getElementById('student-filter');
             if (filterSelect) {
                 filterSelect.innerHTML = STUDENT_LIST.map(s => `<option value="${s}">${s}</option>`).join('');
             }
         }
-
         function toggleStudent(name) {
             if (selectedStudents.includes(name)) {
                 selectedStudents = selectedStudents.filter(s => s !== name);
@@ -780,7 +759,6 @@
                 selectedStudents.push(name);
             }
         }
-
         function togglePeriod(btn, period) {
             if (selectedPeriods.includes(period)) {
                 selectedPeriods = selectedPeriods.filter(p => p !== period);
@@ -791,16 +769,13 @@
             }
             document.getElementById('input-period').value = selectedPeriods.join(', ');
         }
-
         function setPlace(placeName) {
             document.getElementById('input-place').value = placeName;
         }
-
         function addMinutes(mins) {
             const el = document.getElementById('input-minutes');
             el.value = (parseInt(el.value) || 0) + mins;
         }
-
         function handleFormSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
@@ -808,18 +783,15 @@
             const minutes = parseInt(document.getElementById('input-minutes').value) || 0;
             const period = document.getElementById('input-period').value;
             const place = document.getElementById('input-place').value;
-            
             let extraStudents = document.getElementById('input-students').value.trim();
             let allStudentsArr = [...selectedStudents];
             if (extraStudents) allStudentsArr.push(extraStudents);
-
             const studentsStr = allStudentsArr.join(', ') || '無註明';
             const target = document.getElementById('input-target').value;
             const mainType = document.getElementById('input-main-type').value;
             const subType = document.getElementById('input-sub-type').value;
             const result = document.getElementById('input-result').value;
             const summary = document.getElementById('input-summary').value;
-
             if (editId) {
                 const idx = records.findIndex(r => r.id === editId);
                 if (idx !== -1) {
@@ -846,17 +818,14 @@
             renderApp();
             alert('紀錄儲存成功！');
         }
-
         function editRecord(id) {
             const r = records.find(item => item.id === id);
             if (!r) return;
             switchPage('indirect-service');
-
             document.getElementById('edit-id').value = r.id;
             document.getElementById('form-title').innerText = "編輯間接服務紀錄";
             document.getElementById('btn-submit').innerText = "更新紀錄";
             document.getElementById('btn-cancel').classList.remove('hidden');
-
             document.getElementById('input-date').value = r.date.replace(/\//g, '-');
             document.getElementById('input-minutes').value = r.minutes;
             document.getElementById('input-period').value = r.period || '';
@@ -869,7 +838,6 @@
             document.getElementById('input-summary').value = r.summary;
             document.getElementById('input-students').value = r.students || '';
         }
-
         function deleteRecord(id) {
             if (confirm('確定要刪除這筆服務紀錄嗎？')) {
                 records = records.filter(r => r.id !== id);
@@ -877,7 +845,6 @@
                 renderApp();
             }
         }
-
         function resetForm() {
             document.getElementById('record-form').reset();
             document.getElementById('edit-id').value = '';
@@ -890,11 +857,9 @@
             renderStudentChips();
             document.getElementById('input-date').valueAsDate = new Date();
         }
-
         function renderApp() {
             const sortField = document.getElementById('sort-field-picker') ? document.getElementById('sort-field-picker').value : 'date';
             const sortOrder = document.getElementById('sort-order-picker') ? document.getElementById('sort-order-picker').value : 'desc';
-
             records.sort((a, b) => {
                 let valA = a[sortField] || '';
                 let valB = b[sortField] || '';
@@ -909,7 +874,6 @@
                 if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
                 return 0;
             });
-
             const tbody = document.getElementById('table-body');
             if (tbody) {
                 if (records.length === 0) {
@@ -943,31 +907,26 @@
                 `).join('');
             }
         }
-
         function renderAllCharts() {
             const filtered = getFilteredRecords();
             const totalCount = filtered.length;
             const totalMinutes = filtered.reduce((acc, cur) => acc + (parseInt(cur.minutes) || 0), 0);
             const totalPeriods = (totalMinutes / 60).toFixed(1);
-
             if (document.getElementById('kpi-count')) document.getElementById('kpi-count').innerText = totalCount;
             if (document.getElementById('kpi-minutes')) document.getElementById('kpi-minutes').innerHTML = `${totalMinutes} <span class="text-sm font-bold">分</span>`;
             if (document.getElementById('kpi-periods')) document.getElementById('kpi-periods').innerHTML = `${totalPeriods} <span class="text-sm font-bold">節</span>`;
-
             renderAnalysisChart(filtered);
             renderTargetChart(filtered);
             renderTypeChart(filtered);
             renderPlaceChart(filtered);
             renderDailyChart(filtered);
         }
-
         function switchAnalysisMode(mode) {
             currentAnalysisMode = mode;
             const btnAll = document.getElementById('btn-mode-all');
             const btnSingle = document.getElementById('btn-mode-single');
             const headerAll = document.getElementById('view-all-header');
             const controlsSingle = document.getElementById('view-single-controls');
-
             if (mode === 'all') {
                 if (btnAll) btnAll.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition bg-[#BFA191] text-white shadow-sm";
                 if (btnSingle) btnSingle.className = "px-3 py-1.5 text-xs font-bold rounded-lg transition text-[#5C4643] hover:text-[#2D3748]";
@@ -981,12 +940,22 @@
             }
             renderAnalysisChart(getFilteredRecords());
         }
-
         function toVerticalText(str) {
             if (!str) return '';
             return str.split('').join('\n');
         }
-
+        // 【修正 2】強化學生比對邏輯 + 全校總表顯示「案件筆數 & 服務時間(小時)」雙軸圖表
+        function matchStudentRecord(recordStudentsStr, studentFullLabel) {
+            if (!recordStudentsStr || !studentFullLabel) return false;
+            const parts = studentFullLabel.split(' ');
+            const classNo = parts[0]; // e.g., "201"
+            const stuName = parts[1]; // e.g., "劉O兆"
+            // 比對完整 "201 劉O兆"、單獨姓名 "劉O兆"，或該班入班宣導 (如 "108、201班同學")
+            if (recordStudentsStr.includes(studentFullLabel)) return true;
+            if (stuName && recordStudentsStr.includes(stuName)) return true;
+            if (classNo && recordStudentsStr.includes('班同學') && recordStudentsStr.includes(classNo)) return true;
+            return false;
+        }
         function renderAnalysisChart(currentRecords) {
             const filtered = currentRecords || getFilteredRecords();
             const canvas = document.getElementById('chart-analysis');
@@ -995,12 +964,17 @@
             if (chartInstances['analysis']) chartInstances['analysis'].destroy();
 
             if (currentAnalysisMode === 'all') {
-                const studentStats = {};
-                STUDENT_LIST.forEach(s => studentStats[s] = 0);
+                const studentHours = {};
+                const studentCounts = {};
+                STUDENT_LIST.forEach(s => {
+                    studentHours[s] = 0;
+                    studentCounts[s] = 0;
+                });
                 filtered.forEach(r => {
                     STUDENT_LIST.forEach(s => {
-                        if (r.students && r.students.includes(s)) {
-                            studentStats[s] += (r.minutes / 60);
+                        if (matchStudentRecord(r.students, s)) {
+                            studentHours[s] += ((parseInt(r.minutes) || 0) / 60);
+                            studentCounts[s] += 1;
                         }
                     });
                 });
@@ -1009,31 +983,58 @@
                     type: 'bar',
                     data: {
                         labels: STUDENT_LIST.map(s => s.split(' ')[1] || s),
-                        datasets: [{
-                            label: '服務時間 (小時)',
-                            data: STUDENT_LIST.map(s => studentStats[s]),
-                            backgroundColor: '#EBC7C4',
-                            borderRadius: 6
-                        }]
+                        datasets: [
+                            {
+                                label: '服務時間 (小時)',
+                                data: STUDENT_LIST.map(s => Number(studentHours[s].toFixed(2))),
+                                backgroundColor: '#EBC7C4',
+                                borderRadius: 6,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: '服務筆數 (筆)',
+                                data: STUDENT_LIST.map(s => studentCounts[s]),
+                                type: 'line',
+                                borderColor: '#BFA191',
+                                backgroundColor: '#BFA191',
+                                borderWidth: 2.5,
+                                pointRadius: 4,
+                                tension: 0.25,
+                                yAxisID: 'y1'
+                            }
+                        ]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        plugins: { 
+                            legend: { display: true, position: 'top', labels: { font: { weight: 'bold', size: 11 } } } 
+                        },
                         scales: { 
                             x: { ticks: { font: { weight: 'bold' } } },
-                            y: { beginAtZero: true, ticks: { font: { weight: 'bold' } } } 
+                            y: { 
+                                beginAtZero: true, 
+                                position: 'left',
+                                title: { display: true, text: '時間 (小時)', font: { weight: 'bold', size: 11 } },
+                                ticks: { font: { weight: 'bold' } } 
+                            },
+                            y1: {
+                                beginAtZero: true,
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                title: { display: true, text: '筆數 (筆)', font: { weight: 'bold', size: 11 } },
+                                ticks: { stepSize: 1, font: { weight: 'bold' } }
+                            }
                         }
                     }
                 });
             } else {
                 const selectedStudent = document.getElementById('student-filter').value;
-                const studentFiltered = filtered.filter(r => r.students && r.students.includes(selectedStudent));
+                const studentFiltered = filtered.filter(r => matchStudentRecord(r.students, selectedStudent));
                 
                 const count = studentFiltered.length;
-                const minutes = studentFiltered.reduce((a, c) => a + c.minutes, 0);
+                const minutes = studentFiltered.reduce((a, c) => a + (parseInt(c.minutes) || 0), 0);
                 const suggestedPeriods = (minutes / 60).toFixed(1);
-
                 if (document.getElementById('stu-kpi-count')) document.getElementById('stu-kpi-count').innerText = count;
                 if (document.getElementById('stu-kpi-minutes')) document.getElementById('stu-kpi-minutes').innerHTML = `${minutes} <span class="text-xs font-bold">分</span>`;
                 if (document.getElementById('stu-kpi-periods')) document.getElementById('stu-kpi-periods').innerHTML = `${suggestedPeriods} <span class="text-xs font-bold">節</span>`;
@@ -1042,7 +1043,7 @@
                 ORDERED_MAIN_TYPES.forEach(t => typeStats[t] = 0);
                 studentFiltered.forEach(r => {
                     if (typeStats[r.mainType] !== undefined) {
-                        typeStats[r.mainType] += (r.minutes / 60);
+                        typeStats[r.mainType] += ((parseInt(r.minutes) || 0) / 60);
                     }
                 });
 
@@ -1052,7 +1053,7 @@
                         labels: ORDERED_MAIN_TYPES,
                         datasets: [{
                             label: '服務時數 (小時)',
-                            data: ORDERED_MAIN_TYPES.map(t => typeStats[t]),
+                            data: ORDERED_MAIN_TYPES.map(t => Number(typeStats[t].toFixed(2))),
                             backgroundColor: '#DDC3B5',
                             borderRadius: 6
                         }]
@@ -1061,23 +1062,27 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true } }
+                        scales: { 
+                            x: { ticks: { font: { weight: 'bold' } } },
+                            y: { 
+                                beginAtZero: true,
+                                title: { display: true, text: '時數 (小時)', font: { weight: 'bold', size: 11 } },
+                                ticks: { font: { weight: 'bold' } }
+                            } 
+                        }
                     }
                 });
             }
         }
-
         function renderTargetChart(filtered) {
             const canvas = document.getElementById('chart-target');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             if (chartInstances['target']) chartInstances['target'].destroy();
-
             const targetCounts = {};
             filtered.forEach(r => {
                 targetCounts[r.target] = (targetCounts[r.target] || 0) + 1;
             });
-
             chartInstances['target'] = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -1093,7 +1098,6 @@
                     plugins: { legend: { display: false } }
                 }
             });
-
             const legend = document.getElementById('target-legend');
             if (legend) {
                 legend.innerHTML = Object.keys(targetCounts).map((key, i) => `
@@ -1104,23 +1108,19 @@
                 `).join('');
             }
         }
-
         function switchServiceTypeChart(mode) {
             serviceChartMode = mode;
             if (document.getElementById('btn-service-main')) document.getElementById('btn-service-main').className = mode === 'main' ? 'px-2.5 py-1 text-xs font-bold rounded transition bg-[#BFA191] text-white' : 'px-2.5 py-1 text-xs font-bold rounded transition text-[#5C4643] hover:text-[#2D3748]';
             if (document.getElementById('btn-service-sub')) document.getElementById('btn-service-sub').className = mode === 'sub' ? 'px-2.5 py-1 text-xs font-bold rounded transition bg-[#BFA191] text-white' : 'px-2.5 py-1 text-xs font-bold rounded transition text-[#5C4643] hover:text-[#2D3748]';
             renderTypeChart(getFilteredRecords());
         }
-
         function renderTypeChart(filtered) {
             const canvas = document.getElementById('chart-type');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             if (chartInstances['type']) chartInstances['type'].destroy();
-
             let labels = [];
             let dataValues = [];
-
             if (serviceChartMode === 'main') {
                 labels = ORDERED_MAIN_TYPES;
                 const stats = {};
@@ -1137,7 +1137,6 @@
                 labels = Object.keys(subStats).sort();
                 dataValues = labels.map(k => subStats[k]);
             }
-
             chartInstances['type'] = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -1173,19 +1172,16 @@
                 }
             });
         }
-
         function renderPlaceChart(filtered) {
             const canvas = document.getElementById('chart-place');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             if (chartInstances['place']) chartInstances['place'].destroy();
-
             const stats = {};
             filtered.forEach(r => {
                 const p = r.place || '未填寫';
                 stats[p] = (stats[p] || 0) + (r.minutes / 60);
             });
-
             chartInstances['place'] = new Chart(ctx, {
                 type: 'pie',
                 data: {
@@ -1202,17 +1198,14 @@
                 }
             });
         }
-
         function renderDailyChart(filtered) {
             const canvas = document.getElementById('chart-daily');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             if (chartInstances['daily']) chartInstances['daily'].destroy();
-
             const titleEl = document.getElementById('daily-chart-title');
             const stats = {};
             let labelTitle = "";
-
             if (timeFilterMode === 'day') {
                 labelTitle = "當日各節次/時數";
                 if (titleEl) titleEl.innerText = "當日各時段服務時間 (小時)";
@@ -1234,9 +1227,7 @@
                     stats[monthKey] = (stats[monthKey] || 0) + (r.minutes / 60);
                 });
             }
-
             const sortedKeys = Object.keys(stats).sort();
-
             chartInstances['daily'] = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -1268,8 +1259,6 @@
                 }
             });
         }
-
-        // CSV 匯出
         function exportCSV() {
             let csv = "\uFEFF日期,節次,地點,時間小計(以分鐘數計算),資源班學生(經鑑定確認及疑似)/老師/家長,服務對象,間接服務類型,服務內容摘要\n";
             records.forEach(r => {
@@ -1282,14 +1271,11 @@
             link.download = `間接服務紀錄對齊檔_${new Date().toISOString().slice(0,10)}.csv`;
             link.click();
         }
-
-        // Word 備查與簽核報表匯出
         function exportWord() {
             const totalMins = records.reduce((sum, r) => sum + (parseInt(r.minutes) || 0), 0);
             const thisMonthPeriods = Math.round(totalMins / 60);
             const prevMonthPeriods = 6;
             const totalTermPeriods = prevMonthPeriods + thisMonthPeriods;
-
             let html = `
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head><meta charset='utf-8'><title>間接服務紀錄報表</title>
