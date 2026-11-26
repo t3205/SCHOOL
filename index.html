@@ -110,10 +110,10 @@
                     <button onclick="exportBackupJSON()" class="bg-[#DDC3B5] hover:bg-[#caac9c] text-[#5C4643] px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm" title="下載完整資料備份">
                         <i class="fa-solid fa-floppy-disk"></i> 備份資料
                     </button>
-                    <button onclick="exportWord()" class="bg-[#EBC7C4] hover:bg-[#d8a8a4] text-[#5C4643] px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                    <button onclick="exportWord()" class="bg-[#EBC7C4] hover:bg-[#d8a8a4] text-[#5C4643] px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm" title="匯出 Word 報表（在紀錄明細頁會依篩選條件匯出）">
                         <i class="fa-solid fa-file-word"></i> 匯出 Word
                     </button>
-                    <button onclick="exportCSV()" class="bg-[#F3E1E1] hover:bg-[#e6c9c9] text-[#5C4643] px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                    <button onclick="exportCSV()" class="bg-[#F3E1E1] hover:bg-[#e6c9c9] text-[#5C4643] px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm" title="匯出 CSV 檔案（在紀錄明細頁會依篩選條件匯出）">
                         <i class="fa-solid fa-file-excel"></i> 匯出 CSV
                     </button>
                     <button onclick="logout()" class="bg-black/20 hover:bg-black/30 text-white px-2 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ml-1" title="登出系統">
@@ -387,9 +387,9 @@
                                 <i class="fa-solid fa-list-check text-[#BFA191]"></i>
                                 <span>間接服務紀錄明細表</span>
                             </h2>
-                            <p class="text-xs font-medium text-[#8C7572] mt-1">完整歷史紀錄清單，可直接進行編輯、刪除或一鍵清空。</p>
+                            <p class="text-xs font-medium text-[#8C7572] mt-1">可依年份、月份篩選查看，上方「匯出 Word / CSV」將同步匯出篩選後的資料。</p>
                         </div>
-                        <!-- 操作按鈕與排序選單 -->
+                        <!-- 操作按鈕 -->
                         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
                             <button onclick="clearAllData()" class="bg-rose-400 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
                                 <i class="fa-solid fa-trash-can"></i> 清空所有資料
@@ -397,22 +397,59 @@
                             <button onclick="restoreExcelData()" class="bg-[#BFA191] hover:bg-[#a68979] text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm" title="恢復Excel 10月份15筆完整紀錄">
                                 <i class="fa-solid fa-rotate-left"></i> 復原10月 Excel 資料
                             </button>
-                            <div class="flex items-center gap-1.5 bg-[#F7F2EC] p-1.5 rounded-xl border border-[#DDC3B9]/50">
-                                <select id="sort-field-picker" onchange="renderApp()" class="px-2 py-1 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
-                                    <option value="date">依 日期</option>
-                                    <option value="minutes">依 服務時數</option>
-                                    <option value="place">依 地點</option>
-                                    <option value="target">依 服務對象</option>
-                                    <option value="mainType">依 服務類型</option>
-                                    <option value="result">依 服務成效</option>
-                                </select>
-                                <select id="sort-order-picker" onchange="renderApp()" class="px-2 py-1 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
-                                    <option value="desc">遞減 (新到舊)</option>
-                                    <option value="asc">遞增 (舊到新)</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
+
+                    <!-- 新增：年份 / 月份篩選與排序工具列 -->
+                    <div class="bg-[#F7F2EC] p-3 rounded-xl border border-[#DDC3B9]/50 mb-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                            <span class="text-xs font-black text-[#5C4643] flex items-center gap-1">
+                                <i class="fa-solid fa-filter text-[#BFA191]"></i> 期間篩選：
+                            </span>
+                            <select id="record-filter-year" onchange="renderApp()" class="px-2.5 py-1.5 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
+                                <option value="all">全部年份</option>
+                            </select>
+                            <select id="record-filter-month" onchange="renderApp()" class="px-2.5 py-1.5 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
+                                <option value="all">全部月份</option>
+                                <option value="01">1 月</option>
+                                <option value="02">2 月</option>
+                                <option value="03">3 月</option>
+                                <option value="04">4 月</option>
+                                <option value="05">5 月</option>
+                                <option value="06">6 月</option>
+                                <option value="07">7 月</option>
+                                <option value="08">8 月</option>
+                                <option value="09">9 月</option>
+                                <option value="10">10 月</option>
+                                <option value="11">11 月</option>
+                                <option value="12">12 月</option>
+                            </select>
+                            <button type="button" onclick="resetRecordFilters()" class="text-xs font-bold text-[#8C7572] hover:text-[#5C4643] underline px-1.5">
+                                顯示全部
+                            </button>
+                            <span id="record-filter-summary" class="text-xs font-extrabold text-[#5C4643] bg-[#F3E1E1] px-2.5 py-1 rounded-lg border border-[#EBC7C4]">
+                                共 0 筆 / 0 分鐘
+                            </span>
+                        </div>
+
+                        <!-- 排序選單 -->
+                        <div class="flex items-center gap-1.5 self-end lg:self-auto">
+                            <span class="text-xs font-bold text-[#8C7572]">排序：</span>
+                            <select id="sort-field-picker" onchange="renderApp()" class="px-2 py-1.5 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
+                                <option value="date">依 日期</option>
+                                <option value="minutes">依 服務時數</option>
+                                <option value="place">依 地點</option>
+                                <option value="target">依 服務對象</option>
+                                <option value="mainType">依 服務類型</option>
+                                <option value="result">依 服務成效</option>
+                            </select>
+                            <select id="sort-order-picker" onchange="renderApp()" class="px-2 py-1.5 border border-[#DDC3B9] rounded-lg text-xs font-bold text-[#5C4643] outline-none bg-white">
+                                <option value="desc">遞減 (新到舊)</option>
+                                <option value="asc">遞增 (舊到新)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="overflow-x-auto rounded-xl border border-[#DDC3B9]/60">
                         <table class="w-full text-left text-xs sm:text-sm text-[#5C4643]">
                             <thead class="bg-[#F3E1E1]/80 text-[#5C4643] font-black border-b border-[#EBC7C4]">
@@ -436,7 +473,7 @@
     </div>
     <script>
         const TARGET_PASSWORD = "1234";
-        const STORAGE_KEY = "school_service_records_excel_v11"; // 升級版本號以清除舊快取
+        const STORAGE_KEY = "school_service_records_excel_v11";
         const ORDERED_MAIN_TYPES = [
             "1. 需求評估與處理",
             "2. 個別晤談與指導",
@@ -505,6 +542,7 @@
         let currentAnalysisMode = 'all'; 
         let serviceChartMode = 'main'; 
         let timeFilterMode = 'month';
+        let currentPageId = 'indirect-service';
 
         function checkPassword() {
             const input = document.getElementById('pwd-input').value;
@@ -530,6 +568,7 @@
             }
         });
         function switchPage(pageId) {
+            currentPageId = pageId;
             const pService = document.getElementById('page-indirect-service');
             const pStats = document.getElementById('page-indirect-stats');
             const pRecord = document.getElementById('page-indirect-record');
@@ -552,6 +591,7 @@
             } else if (pageId === 'indirect-record') {
                 pRecord.classList.remove('hidden');
                 btnRecord.classList.add('nav-tab-active');
+                updateRecordYearOptions();
                 renderApp();
             }
         }
@@ -575,6 +615,7 @@
                 document.getElementById('input-date').valueAsDate = new Date();
             }
             initTimePickers();
+            updateRecordYearOptions();
             updateSubTypes();
             renderStudentChips();
             renderStudentFilterOptions();
@@ -584,6 +625,7 @@
         function saveData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
             updateDatalists();
+            updateRecordYearOptions();
         }
         function clearAllData() {
             if (confirm('⚠️ 警告：確定要清空系統中的所有服務紀錄嗎？\n清空前建議先點擊上方「備份資料」儲存檔案！')) {
@@ -599,7 +641,7 @@
                 records = [...INITIAL_DATA];
                 saveData();
                 initTimePickers();
-                renderApp();
+                resetRecordFilters();
                 renderAllCharts();
                 alert('已成功將資料復原為 10月 Excel 完整資料！');
             }
@@ -682,6 +724,49 @@
                     yearSelect.innerHTML += `<option value="${y}" ${y === yyyy ? 'selected' : ''}>${y} 年</option>`;
                 }
             }
+        }
+        // 更新紀錄明細頁面的年份下拉選單
+        function updateRecordYearOptions() {
+            const yearSelect = document.getElementById('record-filter-year');
+            if (!yearSelect) return;
+            const prevVal = yearSelect.value || 'all';
+            const yearsSet = new Set();
+            yearsSet.add(String(new Date().getFullYear()));
+            records.forEach(r => {
+                if (r.date && r.date.length >= 4) {
+                    yearsSet.add(r.date.substring(0, 4));
+                }
+            });
+            const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+            yearSelect.innerHTML = `<option value="all">全部年份</option>` +
+                sortedYears.map(y => `<option value="${y}">${y} 年 (${parseInt(y) - 1911}年)</option>`).join('');
+            if (prevVal === 'all' || sortedYears.includes(prevVal)) {
+                yearSelect.value = prevVal;
+            } else {
+                yearSelect.value = 'all';
+            }
+        }
+        // 重設明細篩選
+        function resetRecordFilters() {
+            const yEl = document.getElementById('record-filter-year');
+            const mEl = document.getElementById('record-filter-month');
+            if (yEl) yEl.value = 'all';
+            if (mEl) mEl.value = 'all';
+            renderApp();
+        }
+        // 取得明細頁篩選後的資料
+        function getRecordPageFilteredList() {
+            const yearVal = document.getElementById('record-filter-year') ? document.getElementById('record-filter-year').value : 'all';
+            const monthVal = document.getElementById('record-filter-month') ? document.getElementById('record-filter-month').value : 'all';
+            return records.filter(r => {
+                if (!r.date) return false;
+                const parts = r.date.replace(/-/g, '/').split('/');
+                const rYear = parts[0] || '';
+                const rMonth = (parts[1] || '').padStart(2, '0');
+                if (yearVal !== 'all' && rYear !== yearVal) return false;
+                if (monthVal !== 'all' && rMonth !== monthVal) return false;
+                return true;
+            });
         }
         function setTimeFilterMode(mode) {
             timeFilterMode = mode;
@@ -862,7 +947,10 @@
         function renderApp() {
             const sortField = document.getElementById('sort-field-picker') ? document.getElementById('sort-field-picker').value : 'date';
             const sortOrder = document.getElementById('sort-order-picker') ? document.getElementById('sort-order-picker').value : 'desc';
-            records.sort((a, b) => {
+            
+            // 先篩選再排序
+            const displayList = getRecordPageFilteredList();
+            displayList.sort((a, b) => {
                 let valA = a[sortField] || '';
                 let valB = b[sortField] || '';
                 if (sortField === 'date') {
@@ -876,13 +964,26 @@
                 if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
                 return 0;
             });
+
+            // 更新篩選統計標籤
+            const summaryEl = document.getElementById('record-filter-summary');
+            if (summaryEl) {
+                const totalMins = displayList.reduce((acc, cur) => acc + (parseInt(cur.minutes) || 0), 0);
+                const totalPeriods = (totalMins / 60).toFixed(1);
+                summaryEl.innerText = `共 ${displayList.length} 筆 / ${totalMins} 分鐘 (${totalPeriods} 節)`;
+            }
+
             const tbody = document.getElementById('table-body');
             if (tbody) {
                 if (records.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-[#8C7572] font-bold">目前暫無任何間接服務紀錄，您可以點擊上方「復原10月 Excel 資料」或「匯入備份」！</td></tr>`;
                     return;
                 }
-                tbody.innerHTML = records.map(r => `
+                if (displayList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-[#8C7572] font-bold">所選年份／月份目前沒有符合的紀錄，請調整篩選條件或點擊「顯示全部」。</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = displayList.map(r => `
                     <tr class="hover:bg-[#F3E1E1]/40 transition">
                         <td class="p-3 font-bold text-[#5C4643] whitespace-nowrap">
                             ${r.date}<br>
@@ -946,12 +1047,11 @@
             if (!str) return '';
             return str.split('').join('\n');
         }
-        // 精準比對明細中的學生紀錄（支援 "307 陳O禎"、"陳O禎"、"108、201班同學"）
         function matchStudentRecord(recordStudentsStr, studentFullLabel) {
             if (!recordStudentsStr || !studentFullLabel) return false;
             const parts = studentFullLabel.trim().split(/\s+/);
-            const classNo = parts[0]; // 例如 "307"
-            const stuName = parts[1]; // 例如 "陳O禎"
+            const classNo = parts[0];
+            const stuName = parts[1];
             if (recordStudentsStr.includes(studentFullLabel)) return true;
             if (stuName && recordStudentsStr.includes(stuName)) return true;
             if (classNo && recordStudentsStr.includes('班同學') && recordStudentsStr.includes(classNo)) return true;
@@ -983,7 +1083,6 @@
                 chartInstances['analysis'] = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        // 顯示 "班級 姓名" (如 "307 陳O禎") 避免同名混淆並讓所有學生清楚呈現
                         labels: STUDENT_LIST,
                         datasets: [
                             {
@@ -1015,7 +1114,7 @@
                         scales: { 
                             x: { 
                                 ticks: { 
-                                    autoSkip: false, // 強制顯示每位學生，絕不自動隱藏 307 陳O禎
+                                    autoSkip: false,
                                     maxRotation: 45,
                                     minRotation: 45,
                                     font: { weight: 'bold', size: 11 } 
@@ -1268,26 +1367,68 @@
                 }
             });
         }
+        // 取得匯出資料與動態標題（支援明細頁面的年份/月份篩選）
+        function getExportContext() {
+            const yearVal = document.getElementById('record-filter-year') ? document.getElementById('record-filter-year').value : 'all';
+            const monthVal = document.getElementById('record-filter-month') ? document.getElementById('record-filter-month').value : 'all';
+            const isRecordFilterActive = (currentPageId === 'indirect-record') && (yearVal !== 'all' || monthVal !== 'all');
+            
+            let targetList = isRecordFilterActive ? getRecordPageFilteredList() : [...records];
+            // 匯出時預設依日期由舊到新排序，方便查閱報表
+            targetList.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            let periodLabel = "全部紀錄";
+            let fileTag = new Date().toISOString().slice(0,10);
+
+            if (isRecordFilterActive) {
+                const rocYear = yearVal !== 'all' ? `${parseInt(yearVal) - 1911}年` : '';
+                const monthText = monthVal !== 'all' ? `${parseInt(monthVal)}月份` : '全年度';
+                periodLabel = `${rocYear}${monthText}`;
+                fileTag = `${yearVal !== 'all' ? yearVal : '歷年'}${monthVal !== 'all' ? '_' + monthVal + '月' : ''}`;
+            }
+            return { targetList, periodLabel, fileTag, isRecordFilterActive, yearVal, monthVal };
+        }
         function exportCSV() {
+            const { targetList, fileTag } = getExportContext();
+            if (targetList.length === 0) {
+                alert('目前篩選條件下沒有可匯出的資料！');
+                return;
+            }
             let csv = "\uFEFF日期,節次,地點,時間小計(以分鐘數計算),資源班學生(經鑑定確認及疑似)/老師/家長,服務對象,間接服務類型,服務內容摘要\n";
-            records.forEach(r => {
+            targetList.forEach(r => {
                 const fullType = `${r.mainType}(${r.subType})`;
                 csv += `"${r.date}","${r.period || ''}","${r.place || ''}","${r.minutes}","${r.students}","${r.target}","${fullType}","${(r.summary || '').replace(/"/g, '""')}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `間接服務紀錄對齊檔_${new Date().toISOString().slice(0,10)}.csv`;
+            link.download = `間接服務紀錄_${fileTag}.csv`;
             link.click();
         }
         function exportWord() {
-            const totalMins = records.reduce((sum, r) => sum + (parseInt(r.minutes) || 0), 0);
+            const { targetList, periodLabel, fileTag, isRecordFilterActive, yearVal, monthVal } = getExportContext();
+            if (targetList.length === 0) {
+                alert('目前篩選條件下沒有可匯出的資料！');
+                return;
+            }
+            const totalMins = targetList.reduce((sum, r) => sum + (parseInt(r.minutes) || 0), 0);
             const thisMonthPeriods = Math.round(totalMins / 60);
-            const prevMonthPeriods = 6;
+            
+            // 若有指定年月，自動計算該年月之前的歷史累計節數（無歷史資料則預設 6 節）
+            let prevMonthPeriods = 6;
+            if (isRecordFilterActive && yearVal !== 'all' && monthVal !== 'all') {
+                const cutoff = `${yearVal}/${monthVal}/01`;
+                const prevMins = records
+                    .filter(r => r.date && r.date < cutoff)
+                    .reduce((sum, r) => sum + (parseInt(r.minutes) || 0), 0);
+                if (prevMins > 0) prevMonthPeriods = Math.round(prevMins / 60);
+            }
             const totalTermPeriods = prevMonthPeriods + thisMonthPeriods;
+            const docTitle = isRecordFilterActive ? `${periodLabel}間接服務` : `間接服務紀錄明細`;
+
             let html = `
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-                <head><meta charset='utf-8'><title>間接服務紀錄報表</title>
+                <head><meta charset='utf-8'><title>${docTitle}</title>
                 <style>
                     body { font-family: '微軟正黑體', sans-serif; font-size: 11pt; line-height: 1.4; }
                     .header-title { font-size: 18pt; font-weight: bold; text-align: center; margin-bottom: 12px; }
@@ -1301,7 +1442,7 @@
                 </style>
                 </head>
                 <body>
-                    <div class="header-title">115年10月份間接服務</div>
+                    <div class="header-title">${docTitle}</div>
                     <table>
                         <thead>
                             <tr>
@@ -1316,7 +1457,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${records.map(r => `
+                            ${targetList.map(r => `
                                 <tr>
                                     <td class="center">${r.date}</td>
                                     <td>${r.period || ''}</td>
@@ -1334,12 +1475,12 @@
                     <table class="footer-table">
                         <tr>
                             <td style="width: 35%;" class="center">
-                                本月累積分鐘數：${totalMins} 分
+                                本期累積分鐘數：${totalMins} 分
                             </td>
                             <td style="width: 65%;">
-                                本月服務節數累計：<strong>${thisMonthPeriods} 節</strong><br>
-                                累計至上月服務節數共：<strong>${prevMonthPeriods} 節</strong><br>
-                                至本月為止本學期累計節數共：<strong>${totalTermPeriods} 節</strong> (本學期需執行：20週 × 2 = 40節)
+                                本期服務節數累計：<strong>${thisMonthPeriods} 節</strong><br>
+                                累計至前期服務節數共：<strong>${prevMonthPeriods} 節</strong><br>
+                                至本期為止本學期累計節數共：<strong>${totalTermPeriods} 節</strong> (本學期需執行：20週 × 2 = 40節)
                             </td>
                         </tr>
                     </table>
@@ -1356,7 +1497,7 @@
             const blob = new Blob([html], { type: 'application/msword' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `115年10月份間接服務紀錄報表_${new Date().toISOString().slice(0,10)}.doc`;
+            link.download = `${docTitle}紀錄報表_${fileTag}.doc`;
             link.click();
         }
     </script>
